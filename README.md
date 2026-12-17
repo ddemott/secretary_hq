@@ -30,7 +30,6 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 - Call-end context recapture — the stored customer snapshot reflects what the call produced, not what was true before it
 - Stale-session reaper so every call ends with a completed record even if the worker dies mid-call
 - Transfers the call to a person when the business has set a forward number *(built; the live ring-through has not yet been proven on a real call)*
-- Phone-verification (OTP) flow bound to the individual call, so a proof of possession can never be replayed on a later call *(built; codes are sent by text, so it is not active while SMS is off)*
 - **Vertical-specific call intake** — 29 business-type intake flows (what a tire shop needs to know differs from a salon or a plumber), each with its own owner-controllable call checklist preset
 - **Owner-controlled call checklist** — owners turn parts of the checklist off, mark fields optional or required, and reword the approved questions; a next-call dry-run shows what will be asked, listened for, and required. The preset is the ceiling: what it does not include, no setting can add
 - **Per-business question trees** — each business runs its own copy of its question trees, so one business's changes never touch another's
