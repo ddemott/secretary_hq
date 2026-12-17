@@ -4,7 +4,7 @@
 
 Built for auto & vehicle, beauty & personal care, home services, fitness, food & beverage, and professional-services businesses. **30 business types across 6 categories**, each with its own vocabulary ("Bays / Technicians" for a tire shop, "Chairs / Stylists" for a salon, "Vans / Plumbers" for a plumbing service).
 
-HIPAA verticals (medical, dental, chiropractic, optometry, veterinary) are permanently out of scope by design.
+HIPAA verticals (medical, dental, chiropractic, optometry, veterinary, med spa) are permanently out of scope by design.
 
 Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 
@@ -30,10 +30,11 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 - Call-end context recapture — the stored customer snapshot reflects what the call produced, not what was true before it
 - Stale-session reaper so every call ends with a completed record even if the worker dies mid-call
 - Transfers the call to a person when the business has set a forward number *(built; the live ring-through has not yet been proven on a real call)*
-- Phone-verification (OTP) flow bound to the individual call, so a proof of possession can never be replayed on a later call
+- Phone-verification (OTP) flow bound to the individual call, so a proof of possession can never be replayed on a later call *(built; codes are sent by text, so it is not active while SMS is off)*
 - **Vertical-specific call intake** — 29 business-type intake flows (what a tire shop needs to know differs from a salon or a plumber), each with its own owner-controllable call checklist preset
 - **Owner-controlled call checklist** — owners turn parts of the checklist off, mark fields optional or required, and reword the approved questions; a next-call dry-run shows what will be asked, listened for, and required. The preset is the ceiling: what it does not include, no setting can add
 - **Per-business question trees** — each business runs its own copy of its question trees, so one business's changes never touch another's
+- **Question-tree editor** *(built; platform-admin only and not yet switched on for live businesses)* — a platform administrator can edit a business's call flow from the dashboard: reword a question, add or delete a question, add an option to a choice, move questions and options up or down, reset a tree to its platform template, and restore any earlier version from a per-tree edit history. Every write is recorded, and edits that would break a call are refused with a plain reason — for example removing a question the owner's checklist settings depend on, or one the call itself needs
 - **Caller preference recall per business type** — each trade has its own preference list (a preferred technician, a usual service), remembered only against a profile the caller owns *(verified in simulation; not yet proven on a live phone call)*
 
 ### Appointment Booking
@@ -53,20 +54,21 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 ### Knowledge Base
 
 - Two-layer knowledge: live database lookups for facts (pricing, hours, availability, catalog) plus RAG over uploaded documents for policies
-- Document upload — PDF, TXT, DOC, DOCX, MD — chunked, embedded, and retrieved by pgvector cosine similarity
-- 40-pair policy Q&A seeded per business; owners extend, edit, and reword from the dashboard
+- Document upload — PDF, TXT, MD, CSV, JSON — chunked, embedded, and retrieved by pgvector cosine similarity
+- 40-question policy questionnaire built in; owners answer, extend, edit, and reword from the dashboard
 - **Ready-made knowledge starters** — a new business gets starter answers for its trade, which the AI does not use until the owner reviews and saves them
-- **Website-scan onboarding** — scans the owner's existing site and proposes knowledge-base entries for review
+- **Website-scan onboarding** — scans the owner's existing site during setup and fills in answers to common questions for the owner to review and adjust
 - **Automatic website re-scan** — a periodic re-scan of the owner's site keeps knowledge suggestions fresh; it only proposes, never changes answers on its own
-- **Knowledge suggestions queue** — scanned or inferred Q&A pairs land as suggestions with confidence and source URL; the owner accepts or rejects
+- **Knowledge suggestions queue** — re-scanned or inferred Q&A pairs land as suggestions with confidence and source URL; the owner accepts or rejects
 - **"Explain this answer" RAG debugger** — shows which knowledge chunks the AI retrieves for a question, their similarity scores, and which ones would actually reach the model in production, so an owner can see *why* the AI answers the way it does
 - Graceful spoken fallback whenever retrieval cannot answer
 
 ### Messages & Leads
 
-- Takes a message when booking isn't what the caller wants, and emails it to the owner
-- Pages the owner for urgent calls
-- Job-inquiry capture for staffing calls — records the role in the caller's own words, and distinguishes the agency that called from the client where the work is
+- Takes a message when booking isn't what the caller wants, and saves it to the owner's dashboard inbox
+- Messages a caller says cannot wait are flagged urgent in the owner's inbox; a text page to the owner is built and waits on SMS
+- Job-inquiry capture for staffing calls — records the role in the caller's own words, asks for the street address and city of the position when the role is onsite or hybrid, and distinguishes the agency that called from the client where the work is
+- Honest confirmations — after a message or job inquiry the agent says the details are saved, and is instructed not to claim the owner has already been told
 - A caller who only left a message still becomes a customer record
 - Job inquiries link to the meeting they booked, and stamp a summary into that appointment
 - One inquiry per call, enforced at the database level, so tool retries converge on a single row
@@ -101,18 +103,19 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 
 - Top-line stats: calls, appointments, customers — volume, today, this week — plus recent activity
 - Call analytics: call volume over time, call → booking conversion, caller abandonment, busiest hours, return rate, no-show patterns
-- **"Why callers reached out"** — the agent classifies every non-booking call (no availability / wrong service / price / message / info) so the owner sees the *reason*, not just the count
+- **"Why callers reached out"** — the five most common call results, such as booked, transferred, message left, job or case inquiry, request not saved, no availability, wrong service, or price, so the owner sees the *reason*, not just the count
 - Coverage analysis (staffing versus demand)
 - Per-call AI cost ledger — LLM tokens, STT audio seconds, and TTS characters recorded per call with an estimated cost
 
 ### Business Setup
 
-- 7-step onboarding wizard: repeatable, re-enterable, with live coverage feedback
+- 9-step onboarding wizard: repeatable, re-enterable, with live coverage feedback
 - Solo-business fast path for one-person businesses
 - Service, employee, resource, and skill management; employee ↔ service and service ↔ resource assignment views
 - Weekly schedule grid that fans out into a 4-week schedule, with a copy-week button for forward extension, plus shift overrides
 - Dry-run coverage check before commit — the wizard shows what the schedule would look like before anything is written
 - Industry templates preview per business type
+- Per-business time zone, pre-filled from the service address at signup and changeable in settings
 - **Go-live panel** — phone number search, purchase, and routing, or call-forwarding setup, resumable from either the wizard or the Phone Assistant page
 
 ### Reminders & Communications
@@ -131,12 +134,12 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 - Spreadsheet-shaped CSV exports for customers, appointments, and calls, with RFC-4180 escaping and a formula-injection guard
 - **Owner-facing audit log** — who changed which booking, price, or staff member, and when, recorded by a database-level trigger on appointments, customers, resources, services, and employees
 - **Version history and field-level restore** — per-record version timeline, restore individual fields from a past version, and copy fields between records
-- Soft-delete everywhere, with a deleted-records panel and restore. Businesses are never hard-deleted by the app; purging is a deliberate manual maintenance act that dry-runs and prints its blast radius first
+- Soft-delete for business records, with a deleted-records panel and restore
 - Bulk-export routes are owner-gated; front-desk logins are rejected
 
 ### Accounts, Roles & Multi-Tenancy
 
-- Row Level Security on every tenant table, with `FORCE ROW LEVEL SECURITY`
+- Postgres Row Level Security, forced, on tenant data
 - Tenant isolation enforced in two layers: unauthenticated requests are rejected before any tenant is resolved, and an authenticated caller's supplied tenant must match their token
 - JWT auth with short-lived sessions, bcrypt password hashing, auto-logout on 401, token refresh, password reset, password-rotation checks
 - Role-based access: owner, admin, front-desk. Front-desk users see primary tabs only and are snapped back if they reach a restricted tab via a stale URL
@@ -145,13 +148,14 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 - Owner-only in-app feedback
 - Public privacy, terms, and data-processing pages, with consent captured at signup
 - Super-admin platform dashboard for cross-tenant management and support
-- **Tutorial** — a public, one-click, fully isolated, self-expiring copy of an auto-shop template business with a week of sample calls, messages, and preferences, an in-place reset, and a guided product tour. Abuse rate limiting is applied, and outbound SMS and CRM sync are disabled
+- **Tutorial** — a public, one-click, fully isolated, self-expiring copy of an auto-shop template business with a week of sample calls, messages, and preferences, an in-place reset, and a guided product tour. The owner-only configuration views (call checklist, audit log, answer debugger) are hidden in the Tutorial to keep the demo focused. Abuse rate limiting is applied, and outbound SMS and CRM sync are disabled
 - **Ready-made business templates** — 30 business types, each copied into a new business at signup: typical services (with no prices — the product never sets a business's prices), bays/chairs/rooms/vans, placeholder staff to rename, and who-does-what links. Customers, calls, appointments, and hours are never copied
 
 ### Billing
 
 - Stripe Checkout subscriptions with a card-required 14-day trial and a subscription gate — unsubscribed businesses are blocked from paid features
 - Webhook-driven subscription activation and access gating
+- A 7-day grace period after a failed payment before access is paused
 - The whole billing flow (checkout, trial, webhooks, billing portal, cancellation) runs end to end against a built-in Stripe stand-in, so it is tested without a Stripe account. *No real Stripe account is attached yet, and billing is not launched.*
 - Per-call overage billing is built and tested but not enabled
 - Payments for the *business's own customers* are deliberately out of scope — no PCI or payout liability; that stays with the owner's POS
@@ -163,6 +167,7 @@ Live at **[secretaryhq.com](https://www.secretaryhq.com)**.
 - Structured logging with per-request enrichment (service, environment, tenant, call id)
 - Deadlock-prevention pool timeouts and fail-fast connection checkout
 - Graceful shutdown that drains the pool
+- A read-only production status check that also confirms the live phone number is still connected to the voice stack (an operator check, not a substitute for a real test call)
 - Production environment validation — the server refuses to start without its required secrets
 - Sensitive data is scrubbed from logs and error reports, and the dashboard sends standard security headers
 - On-demand simulation harness: health board, CI status, an end-to-end tool journey, an LLM tool-selection evaluation, a RAG accuracy evaluation, a billing check, and a browser-based voice call so the agent can be talked to without a phone
@@ -194,7 +199,7 @@ Carrier (PSTN + SIP trunk) --> LiveKit Cloud (SIP ingress)
 | **Voice**         | Telnyx (carrier + SIP trunk), LiveKit Cloud (orchestrator), Deepgram Nova-3 (STT), OpenAI GPT-4.1-mini (voice LLM; 4o-mini for summaries/classification), Deepgram Aura (streaming TTS, per-business voice) |
 | **Backend**       | Fastify 5.x, JWT auth, Zod validation at every boundary, RLS via a per-request tenant-scoped client |
 | **Frontend**      | Next.js 16 (App Router), React 19, Tailwind CSS 3.4, TypeScript, Lucide icons                                                                            |
-| **Database**      | PostgreSQL + pgvector, 225+ migrations, Row Level Security, atomic booking stored procedures with GiST exclusion constraints                               |
+| **Database**      | PostgreSQL + pgvector, 240+ migrations, Row Level Security, atomic booking stored procedures with GiST exclusion constraints                               |
 | **Agent runtime** | LiveKit Agents (Node). Call flow is a **question tree**: host-owned checklist, purpose-selected trees, goodbye gate, per-turn tool selection              |
 | **Async**         | Inline in routes (post-call summaries, calendar sync) plus polling workers for reminders and stale-session reaping                                        |
 | **Billing**       | Stripe Checkout, webhooks, subscription-gate middleware                                                                                                  |
@@ -231,12 +236,12 @@ A few conventions this codebase holds itself to:
 | -------------- | --------------------------------------------------------------------------- |
 | **Phase**      | 13 — Production Readiness                                                   |
 | **Voice AI**   | Live — inbound calls reach the agent; question-tree call flow in production  |
-| **Tests**      | 9,100+ unit and integration tests passing (~6,100 backend, ~1,700 dashboard, ~1,300 agent) plus ~280 browser end-to-end tests; one environment-conditional skip, zero TypeScript errors |
-| **E2E**        | 53 Playwright spec files                                                    |
-| **Migrations** | 225+                                                                        |
+| **Tests**      | 16,900+ unit and integration tests passing (~10,400 backend, ~2,800 dashboard, ~3,800 agent) plus ~360 browser end-to-end tests, at the last recorded full gate (December 2026) |
+| **E2E**        | 70 Playwright spec files                                                    |
+| **Migrations** | 240+                                                                        |
 | **Business types** | 30, across 6 categories                                                 |
 
-Every change passes a full local gate — lint, format, type-check, the unit suites, and browser end-to-end tests — before it merges.
+Code merges only after a full local gate — lint, format, type-check, the unit suites, and browser end-to-end tests — passes.
 
 ---
 
@@ -246,6 +251,7 @@ Every change passes a full local gate — lint, format, type-check, the unit sui
 | ------------------------------------ | ---------------------------------------------------------------- |
 | [`README.md`](README.md)             | This file — what the product does and how it's built             |
 | [`OWNER_GUIDE.md`](OWNER_GUIDE.md)   | Plain-language product tour written for business owners          |
+| [`MISSION_STATEMENT.md`](MISSION_STATEMENT.md) | Who the product is for and the principles behind it |
 | [`LICENSE`](LICENSE)                 | Proprietary commercial — all rights reserved, no license granted |
 
 No source code, tests, migrations, configuration, or infrastructure definitions
