@@ -39,9 +39,9 @@ When you log in you land on **Home**. The top navigation has two groups:
   setup wizard, which also has a short mode for one-person businesses.
 - **Phone Assistant** — how your AI sounds and behaves, including the
   **AI Persona** page (voice, speaking style, greeting, "Forward Calls to a
-  Person," and the caller-preferences toggle). It also holds your call
-  checklist: you can turn parts off, mark fields optional or required, and
-  preview what the next call will ask.
+  Person," and the caller-preferences toggle). Your **call checklist** lives in
+  Setup → Business Settings: you can turn parts off, mark fields optional or
+  required, and preview what the next call will ask.
 
 > Front-desk logins only see the everyday tabs. If a front-desk user opens an
 > owner-only link, they're sent back to Home.
@@ -54,7 +54,9 @@ pick a color **theme** (for example Navy, Midnight, or High Contrast).
 
 **Just looking?** The website's **Tutorial** gives you a private sample
 business, with sample calls and messages, to click through. It resets in place
-and expires on its own.
+and expires on its own. To keep the demo simple, the Tutorial hides the call
+checklist, the Audit Log, and the Answer Debugger; your own account shows all
+of them.
 
 ---
 
@@ -79,6 +81,19 @@ You never get customers, calls, appointments, or opening hours; those are
 always your own. If you change your business type before finishing the setup
 wizard, the example items are swapped for the new type's; after that,
 everything is yours.
+
+---
+
+## Your business time zone
+
+Your hours and bookings are read in your business's time zone. When you sign up,
+the **Time zone** field is filled from the state of your service address. To
+check or change it later, go to **Setup → Business Settings**, pick the **Time
+zone** in the Business hours card, and choose **Save time zone**. The choices
+are US zones.
+
+Bookings you already have are not moved; the assistant reads them in the new
+time zone. Your business hours and staff shifts keep their clock times.
 
 ---
 
@@ -112,16 +127,24 @@ because they couldn't get what they needed. Pair it with the transcripts in the
 
 ### Why Callers Reached Out
 
-A breakdown of what non-booking callers actually wanted, sorted into:
+What your calls resulted in: the five most common results, most common first.
+Labels you may see:
 
-- **No availability** — they wanted a time you didn't have open. _Action:_
-  consider extending staff shifts (your open hours are the union of staff
-  shifts) or adding capacity.
-- **Wrong service** — they asked for something you don't offer. _Action:_ maybe
-  a service to add, or clearer messaging.
-- **Price** — they were shopping on price.
-- **Message** — they left a message for a person.
-- **Info** — a general question (hours, location, policies).
+- **Booked an appointment** / **Transferred to a person**
+- **Wanted a time we couldn't offer** — they wanted a time you didn't have open.
+  _Action:_ consider extending staff shifts or adding capacity.
+- **Wanted a service we don't offer** — _Action:_ maybe a service to add, or
+  clearer messaging.
+- **Price concern** — they were shopping on price.
+- **Left a message** — they left a message for a person.
+- **Job inquiry** / **Case inquiry** — a job lead or a law-firm case was saved.
+- **Request not saved** — a caller asked for something and nothing was saved.
+  _Action:_ find that call in the **Calls** tab and read the transcript.
+- **Asked a question** — a general question (hours, location, policies).
+- **No clear outcome** — no reason was captured.
+
+The **Calls** tab words some of these more briefly, for example **No
+availability**, **Wrong service**, and **Question only**.
 
 This panel is the most useful for decisions: it tells you _why_ calls didn't
 book, so you know whether to change hours, add services, or improve your
@@ -134,19 +157,19 @@ knowledge base.
 Your AI answers caller questions ("Do you take walk-ins?", "What's your
 cancellation policy?") from a **knowledge base** you control:
 
-1. During setup you can paste your website URL and the assistant proposes
-   answers for you to review. It never publishes them on its own, and it can
-   re-check your site from time to time for new suggestions.
+1. During setup you can paste your website URL and the assistant fills in
+   answers to common questions from it. They are saved to your knowledge base,
+   so review them and fix anything that isn't right. Later re-checks of your
+   site only make suggestions, which you accept or reject.
 2. You can add or edit individual Q&A entries anytime, and upload documents
-   (PDF, text, Word, Markdown) for it to draw policies from.
+   (PDF, text, Markdown, CSV, or JSON) for it to draw policies from.
 3. If the AI ever gives a wrong or "I don't know" answer, an owner can use the
    built-in **Answer Debugger** (Setup → Answer Debugger) to see exactly which knowledge entries the AI
    considered for a question and how strongly each matched — so you know whether
    to add or reword content.
 
 If a caller asks something the knowledge base doesn't cover, the AI says it
-doesn't have that information rather than guessing, and the question is logged so
-you can add an answer later.
+doesn't have that information rather than guessing.
 
 ---
 
@@ -162,10 +185,12 @@ widens to the next window if nothing fits. It never imposes a slot.
 
 **What happens if a caller wants a human?**
 If you've set a forward number (Phone Assistant → AI Persona → "Forward Calls to
-a Person"), the AI can transfer the live call to that number.
+a Person"), the AI is built to transfer the live call to that number (the live
+ring-through has not yet been proven on a real call). Without a forward number,
+it takes a message instead.
 
 **Do callers get reminders?**
-Confirmation and reminder emails send, subject to the customer's consent. Text
+Confirmation and reminder emails are built in, subject to the customer's consent. Text
 reminders depend on carrier registration for your business's number and are not
 active yet, so the assistant does not promise a text. Customers can also cancel
 or reschedule from a self-service link.
@@ -184,8 +209,8 @@ Yes — owners can download a complete export of their business data (contacts,
 appointments, call history, knowledge base, and more).
 
 **How do I change the AI's voice or greeting?**
-Phone Assistant → AI Persona. You can set the voice, speaking speed/style, and
-the greeting per business.
+Phone Assistant → AI Persona. You can set the voice, speaking style, and the
+greeting per business.
 
 **Does the AI remember what a caller likes?**
 Yes, by default. When a caller mentions something lasting (a preferred stylist,
@@ -195,9 +220,8 @@ Persona.
 
 **What does the free trial involve?**
 New accounts confirm their email first, and the 14-day free trial needs a card
-on file. Plans include a set number of calls a month, and your line keeps
-answering past that (extra calls are billed). See Setup → Billing for usage and
-current plan details.
+on file. Plans include a set number of calls a month. See Setup → Billing for
+usage and current plan details.
 
 ---
 
